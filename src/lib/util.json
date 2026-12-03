@@ -572,7 +572,7 @@
       "decisionNotRecorded": "O responsável foi atribuído, mas a decisão sobre a recomendação não foi registrada."
     },
     "assistant": {
-      "historyLocal": "A conversa fica salva só nesta aba do navegador.",
+      "historyLocal": "A conversa fica salva só nesta aba do navegador; as últimas mensagens são enviadas como contexto.",
       "title": "Assistente do projeto",
       "conversation": "Conversa com o assistente",
       "historyLoading": "Carregando conversa...",

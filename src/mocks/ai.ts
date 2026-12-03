@@ -36,6 +36,21 @@ export function taskSource(task: MockTask, similaridade = 1): Source {
   };
 }
 
+function teamSource(project: MockProject): Source {
+  const tasks = projectTasks(project.id);
+  return {
+    id: `E${project.id}`,
+    tipo: "EQUIPE",
+    recursoId: project.id,
+    titulo: "Equipe do projeto",
+    pagina: null,
+    trecho: project.equipeIds
+      .map((id) => `${userName(id)}: ${tasks.filter((t) => t.responsavelId === id && isActive(t)).length} abertas`)
+      .join("; "),
+    similaridade: 1,
+  };
+}
+
 function projectSource(project: MockProject): Source {
   const tasks = projectTasks(project.id);
   const counts: Record<string, number> = {};
@@ -117,6 +132,16 @@ export function consult(project: MockProject, question: string, fallback: boolea
         ? `Há ${overdue.length} tarefa(s) com prazo vencido: ${overdue.map((t) => `"${t.titulo}" [T${t.id}]`).join(", ")}.`
         : "Nenhuma tarefa ativa está com o prazo vencido [P" + project.id + "].",
       overdue.length ? overdue.map((t) => taskSource(t)) : [projectSource(project)],
+      fallback,
+    );
+  }
+  if (/sem (tarefa|task)|ocios|livre|dispon[ií]ve/.test(q)) {
+    const idle = project.equipeIds.filter((id) => !tasks.some((t) => t.responsavelId === id && isActive(t)));
+    return answer(
+      idle.length
+        ? `Sem tarefas abertas: ${idle.map((id) => userName(id)).join(", ")} [E${project.id}].`
+        : `Todos os integrantes têm tarefas abertas [E${project.id}].`,
+      [teamSource(project)],
       fallback,
     );
   }

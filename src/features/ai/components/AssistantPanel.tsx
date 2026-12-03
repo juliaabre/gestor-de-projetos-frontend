@@ -5,12 +5,13 @@ import { formatDateTime } from "@/lib/format";
 import util from "@/lib/util.json";
 import { inputClass, primaryButtonClass } from "@/components/ui";
 import { askAssistant } from "../services/aiService";
-import type { AssistantAnswer } from "../types";
+import type { AssistantAnswer, ConversationTurn } from "../types";
 import { AiBadge, AiNotice, SourceChips } from "./AiShared";
 
 const t = util.ai.assistant;
 /** Limite do backend para `pergunta`. */
 export const MAX_QUESTION_LENGTH = 4000;
+export const HISTORY_EXCHANGES = 5;
 
 type Entry =
   | { id: string; question: string; status: "pending" }
@@ -76,6 +77,13 @@ export function AssistantPanel({
     pendingRef.current = true;
     setPending(true);
 
+    const history: ConversationTurn[] = entries
+      .filter((entry): entry is Extract<Entry, { status: "answered" }> => entry.status === "answered" && entry.id !== replaceId)
+      .slice(-HISTORY_EXCHANGES)
+      .flatMap((entry) => [
+        { role: "user" as const, text: entry.question },
+        { role: "assistant" as const, text: entry.text },
+      ]);
     const id = replaceId ?? `local-${Date.now()}`;
     const pendingEntry: Entry = { id, question: content, status: "pending" };
     setEntries((prev) => (replaceId ? prev.map((e) => (e.id === replaceId ? pendingEntry : e)) : [...prev, pendingEntry]));
@@ -84,7 +92,7 @@ export function AssistantPanel({
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const answer = await askAssistant(projectId, content, controller.signal);
+      const answer = await askAssistant(projectId, content, controller.signal, history);
       setEntries((prev) => prev.map((e) => (e.id === id ? { ...answer, question: content, status: "answered" } : e)));
     } catch (error) {
       if (controller.signal.aborted) return;

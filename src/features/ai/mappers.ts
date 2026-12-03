@@ -16,6 +16,7 @@ const SOURCE_TYPES: Record<string, SourceType> = {
   TAREFA: "TASK",
   DOCUMENTO: "DOCUMENT",
   PROJETO: "PROJECT",
+  EQUIPE: "TEAM",
   INDICADORES: "INDICATORS",
 };
 

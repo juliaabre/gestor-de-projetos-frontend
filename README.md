@@ -1,4 +1,4 @@
-# orbit — frontend de gestão
+#  frontend de gestão de projetos
 
 Base inicial da plataforma de gestão de projetos e equipes da APS.
 

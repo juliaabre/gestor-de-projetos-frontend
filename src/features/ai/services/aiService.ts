@@ -11,6 +11,7 @@ import type {
   AiAnswer,
   AnswerDto,
   AssistantAnswer,
+  ConversationTurn,
   DecisionInput,
   DependencySuggestionResult,
   RecommendationDto,
@@ -20,6 +21,7 @@ import type {
 
 /** Chamadas de IA podem demorar mais que o CRUD; acima disso a IA é tratada como indisponível. */
 const AI_TIMEOUT = 60_000;
+const MAX_TURN_LENGTH = 4000;
 
 /** Gera uma nova recomendação de responsáveis (exige gerente do projeto). */
 export async function recommendAssignees(taskId: number): Promise<RecommendationResult> {
@@ -50,10 +52,15 @@ export async function askAssistant(
   projectId: number,
   question: string,
   signal?: AbortSignal,
+  history: ConversationTurn[] = [],
 ): Promise<AssistantAnswer> {
+  const historico = history.map((turn) => ({
+    papel: turn.role === "user" ? "USUARIO" : "ASSISTENTE",
+    texto: turn.text.slice(0, MAX_TURN_LENGTH),
+  }));
   const { data } = await api.post<AnswerDto>(
     endpoints.ai.query,
-    { pergunta: question },
+    { pergunta: question, historico },
     { params: { projetoId: projectId }, timeout: AI_TIMEOUT, signal },
   );
   return toAssistantAnswer(data, question);

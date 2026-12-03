@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BarChart3, BookOpen, CircleSlash, FileText, FolderKanban, Info, Sparkles, SquareCheck } from "lucide-react";
+import { BarChart3, BookOpen, CircleSlash, FileText, FolderKanban, Info, Sparkles, SquareCheck, Users } from "lucide-react";
 import util from "@/lib/util.json";
 import { fillTemplate } from "@/lib/format";
 import type { AiAnswer, AiSource } from "../types";
@@ -50,6 +50,7 @@ const SOURCE_ICON = {
   TASK: SquareCheck,
   DOCUMENT: FileText,
   PROJECT: FolderKanban,
+  TEAM: Users,
   INDICATORS: BarChart3,
   OTHER: BookOpen,
 } as const;

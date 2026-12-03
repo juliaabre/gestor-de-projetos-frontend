@@ -1,5 +1,5 @@
 /** Tipos de fonte citados pelo backend (`Fonte.tipo`). */
-export type SourceType = "TASK" | "DOCUMENT" | "PROJECT" | "INDICATORS" | "OTHER";
+export type SourceType = "TASK" | "DOCUMENT" | "PROJECT" | "TEAM" | "INDICATORS" | "OTHER";
 
 /** Fonte citada pela IA. `ref` é o identificador citado no texto (ex.: "T12", "D3"). */
 export interface AiSource {
@@ -54,6 +54,11 @@ export interface DecisionInput {
   /** Obrigatório em ADJUSTED. */
   chosenUserId?: number | null;
   note?: string;
+}
+
+export interface ConversationTurn {
+  role: "user" | "assistant";
+  text: string;
 }
 
 export interface AssistantAnswer extends AiAnswer {

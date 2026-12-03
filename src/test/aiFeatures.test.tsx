@@ -209,7 +209,7 @@ describe("Assistente e resumo", () => {
     expect(sending).toBeDisabled();
     await user.type(within(panel).getByLabelText("Pergunta para o assistente"), "De novo{Enter}");
     expect(aiService.askAssistant).toHaveBeenCalledTimes(1);
-    expect(aiService.askAssistant).toHaveBeenCalledWith(10, "Quem está sobrecarregado?", expect.anything());
+    expect(aiService.askAssistant).toHaveBeenCalledWith(10, "Quem está sobrecarregado?", expect.anything(), []);
 
     resolve({
       id: "1",
@@ -243,6 +243,24 @@ describe("Assistente e resumo", () => {
 
     renderPage("/projects/10?aba=assistente");
     expect(await screen.findByText("Resposta guardada.")).toBeInTheDocument();
+  });
+
+  it("envia as mensagens anteriores como histórico da conversa", async () => {
+    const user = userEvent.setup();
+    aiService.askAssistant
+      .mockResolvedValueOnce({ ...answer("T101 e T102 estão em andamento."), id: "3", question: "Em andamento?" })
+      .mockResolvedValueOnce({ ...answer("T101 está atrasada."), id: "4", question: "E dessas, quais atrasaram?" });
+    renderPage("/projects/10?aba=assistente");
+    const panel = await screen.findByRole("region", { name: /Assistente do projeto/ });
+    await user.type(within(panel).getByLabelText("Pergunta para o assistente"), "Em andamento?{Enter}");
+    expect(await within(panel).findByText("T101 e T102 estão em andamento.")).toBeInTheDocument();
+    await user.type(within(panel).getByLabelText("Pergunta para o assistente"), "E dessas, quais atrasaram?{Enter}");
+    expect(await within(panel).findByText("T101 está atrasada.")).toBeInTheDocument();
+
+    expect(aiService.askAssistant).toHaveBeenLastCalledWith(10, "E dessas, quais atrasaram?", expect.anything(), [
+      { role: "user", text: "Em andamento?" },
+      { role: "assistant", text: "T101 e T102 estão em andamento." },
+    ]);
   });
 
   it("não inventa resposta quando a API falha", async () => {
